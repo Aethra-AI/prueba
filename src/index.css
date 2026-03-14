@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Zenno CRM - Advanced Design System with Neutral Colors & Modern Gradients */
+
+@layer base {
+  :root {
+    /* Base neutral palette */
+    --background: 0 0% 98%;
+    --foreground: 240 10% 8%;
+
+    /* Card system */
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 8%;
+    --card-hover: 240 4% 96%;
+
+    /* Popover system */
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 8%;
+
+    /* Primary - Sophisticated Blue-Gray */
+    --primary: 220 25% 25%;
+    --primary-foreground: 0 0% 98%;
+    --primary-hover: 220 30% 20%;
+    --primary-light: 220 20% 92%;
+
+    /* Secondary - Warm Gray */
+    --secondary: 240 4% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --secondary-hover: 240 4% 92%;
+
+    /* Muted tones */
+    --muted: 240 4% 96%;
+    --muted-foreground: 240 3.8% 46%;
+    --muted-hover: 240 4% 92%;
+
+    /* Accent - Subtle Blue */
+    --accent: 210 40% 95%;
+    --accent-foreground: 220 25% 25%;
+    --accent-hover: 210 40% 90%;
+
+    /* Status colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 98%;
+    --success-light: 142 76% 95%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 98%;
+    --warning-light: 38 92% 95%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --destructive-light: 0 84% 95%;
+
+    /* Interface elements */
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 220 25% 25%;
+
+    /* Chat & Flow builder */
+    --node-bg: 0 0% 100%;
+    --node-border: 240 6% 85%;
+    --node-hover: 220 20% 98%;
+    --connection-line: 220 15% 60%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(220, 25%, 25%) 0%, hsl(220, 30%, 15%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(240, 4%, 96%) 0%, hsl(240, 4%, 92%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(210, 40%, 95%) 0%, hsl(210, 40%, 90%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(220, 25%, 25%) 0%, hsl(240, 20%, 20%) 50%, hsl(220, 25%, 15%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0, 0%, 100%) 0%, hsl(240, 4%, 98%) 100%);
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(240 4% 4% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(240 4% 4% / 0.1), 0 2px 4px -1px hsl(240 4% 4% / 0.06);
+    --shadow-lg: 0 10px 15px -3px hsl(240 4% 4% / 0.1), 0 4px 6px -2px hsl(240 4% 4% / 0.05);
+    --shadow-xl: 0 20px 25px -5px hsl(240 4% 4% / 0.1), 0 10px 10px -5px hsl(240 4% 4% / 0.04);
+    --shadow-glow: 0 0 20px hsl(220 25% 25% / 0.15);
+
+    /* Animation variables */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    /* Dark mode - Sophisticated dark grays */
+    --background: 240 10% 8%;
+    --foreground: 0 0% 95%;
+
+    --card: 240 10% 10%;
+    --card-foreground: 0 0% 95%;
+    --card-hover: 240 10% 12%;
+
+    --popover: 240 10% 10%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 240 10% 8%;
+    --primary-hover: 0 0% 92%;
+    --primary-light: 240 10% 15%;
+
+    --secondary: 240 4% 15%;
+    --secondary-foreground: 0 0% 95%;
+    --secondary-hover: 240 4% 18%;
+
+    --muted: 240 4% 15%;
+    --muted-foreground: 240 5% 65%;
+    --muted-hover: 240 4% 18%;
+
+    --accent: 240 4% 15%;
+    --accent-foreground: 0 0% 95%;
+    --accent-hover: 240 4% 18%;
+
+    --success: 142 76% 40%;
+    --success-foreground: 0 0% 98%;
+    --success-light: 142 76% 15%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 0 0% 98%;
+    --warning-light: 38 92% 15%;
+
+    --destructive: 0 84% 65%;
+    --destructive-foreground: 0 0% 98%;
+    --destructive-light: 0 84% 15%;
+
+    --border: 240 4% 18%;
+    --input: 240 4% 18%;
+    --ring: 210 40% 98%;
+
+    --node-bg: 240 10% 12%;
+    --node-border: 240 4% 20%;
+    --node-hover: 240 10% 15%;
+    --connection-line: 240 5% 40%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(210, 40%, 98%) 0%, hsl(0, 0%, 85%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(240, 4%, 15%) 0%, hsl(240, 4%, 18%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(240, 4%, 15%) 0%, hsl(240, 4%, 18%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(240, 10%, 8%) 0%, hsl(240, 10%, 12%) 50%, hsl(240, 10%, 6%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(240, 10%, 10%) 0%, hsl(240, 10%, 12%) 100%);
+
+    --shadow-glow: 0 0 20px hsl(210 40% 98% / 0.1);
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-secondary;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+}
+
+@layer components {
+  /* CRM-specific utility classes */
+  .parallax-scroll {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  .glass-card {
+    background: hsl(var(--card) / 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid hsl(var(--border) / 0.5);
+  }
+
+  .node-connector {
+    position: relative;
+  }
+
+  .node-connector::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: hsl(var(--primary));
+    border-radius: 50%;
+    border: 2px solid hsl(var(--card));
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
