@@ -1,221 +1,202 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
-interface Message {
+export interface Message {
   id: string;
   type: 'user' | 'bot';
-  content: string;
+  content: any;
   timestamp: Date;
+  status?: 'sending' | 'sent' | 'error';
+}
+
+interface PendingFile {
+  name: string;
+  url: string;
+  type: string;
 }
 
 interface UseChatOptions {
   apiBaseUrl?: string;
   maxMessages?: number;
-  welcomeMessage?: string;
   authToken?: string;
 }
 
 export const useFloatingChat = (options: UseChatOptions = {}) => {
   const {
     apiBaseUrl = 'https://149.130.160.182.sslip.io',
-    maxMessages = 50,
-    welcomeMessage = '¡Hola! Soy tu asistente de reclutamiento inteligente. Puedo ayudarte con:\n\n• Buscar candidatos\n• Gestionar postulaciones\n• Programar entrevistas\n• Crear campañas de WhatsApp\n• Análisis predictivo\n• Y mucho más...\n\n¿En qué puedo ayudarte hoy?',
     authToken
   } = options;
 
-  // Estados
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [offset, setOffset] = useState(0);
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
+  
+  const lastMessagesHash = useRef<string>('');
+  const messagesRef = useRef<Message[]>([]);
+  const activeRequests = useRef<Set<string>>(new Set());
 
-  // Clave para localStorage - agregar timestamp para evitar caché
-  const STORAGE_KEY = 'chatbot_messages_v2';
-
-  // Cargar mensajes desde localStorage al inicializar
+  // Sincronizar ref para acceso en callbacks
   useEffect(() => {
-    console.log('🔍 Cargando mensajes desde localStorage...');
+    messagesRef.current = messages;
+  }, [messages]);
+
+  const loadHistory = useCallback(async (isLoadMore = false, silent = false) => {
+    const token = authToken || sessionStorage.getItem('auth_token');
+    if (!token) return;
+
+    const currentOffset = isLoadMore ? offset + 200 : 0;
+    
     try {
-      const savedMessages = localStorage.getItem(STORAGE_KEY);
-      console.log('📦 Mensajes guardados encontrados:', savedMessages ? 'Sí' : 'No');
+      const response = await fetch(`${apiBaseUrl}/api/agents/sessions/default-persistent/messages?limit=200&offset=${currentOffset}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
       
-      if (savedMessages) {
-        const parsedMessages = JSON.parse(savedMessages);
-        console.log('📝 Mensajes parseados:', parsedMessages.length);
+      if (response.ok) {
+        const data = await response.json();
         
-        // Convertir timestamps de string a Date
-        const messagesWithDates = parsedMessages.map((msg: any) => ({
-          ...msg,
-          timestamp: new Date(msg.timestamp)
-        }));
-        setMessages(messagesWithDates);
-        console.log('✅ Mensajes cargados desde localStorage');
-      } else {
-        // Si no hay mensajes guardados, inicializar con mensaje de bienvenida
-        const welcomeMsg = {
-          id: 'welcome',
-          type: 'bot',
-          content: welcomeMessage,
-          timestamp: new Date()
-        };
-        setMessages([welcomeMsg]);
-        console.log('🆕 Inicializando con mensaje de bienvenida');
-      }
-    } catch (error) {
-      console.error('❌ Error loading messages from localStorage:', error);
-      // En caso de error, inicializar con mensaje de bienvenida
-      setMessages([{
-        id: 'welcome',
-        type: 'bot',
-        content: welcomeMessage,
-        timestamp: new Date()
-      }]);
-    }
-  }, [welcomeMessage, STORAGE_KEY]);
+        const currentHash = JSON.stringify(data);
+        if (silent && currentHash === lastMessagesHash.current) return;
+        lastMessagesHash.current = currentHash;
 
-  // Guardar mensajes en localStorage cuando cambien
+        const formatted: Message[] = data.map((msg: any) => {
+           let content = msg.contenido;
+           try {
+             if (typeof content === 'string' && (content.startsWith('[') || content.startsWith('{'))) {
+               content = JSON.parse(content);
+             }
+           } catch(e) {}
+           
+           return {
+            id: `msg-${msg.id_mensaje}`,
+            type: msg.rol === 'assistant' ? 'bot' : 'user',
+            content: content,
+            timestamp: new Date(msg.fecha),
+            status: 'sent'
+          };
+        });
+
+        setHasMore(formatted.length === 200);
+        
+        setMessages(prev => {
+          if (isLoadMore) return [...formatted, ...prev];
+
+          // RECONCILIACIÓN MEJORADA
+          const serverMessages = formatted.filter(m => m.type === 'user');
+          const serverContentSet = new Set(serverMessages.map(m => 
+            typeof m.content === 'string' ? m.content : JSON.stringify(m.content)
+          ));
+
+          // Mantener solo los pendientes que NO están en el servidor aún
+          const stillPending = prev.filter(m => 
+            m.status === 'sending' && 
+            !serverContentSet.has(typeof m.content === 'string' ? m.content : JSON.stringify(m.content))
+          );
+          
+          return [...formatted, ...stillPending];
+        });
+
+        if (isLoadMore) setOffset(currentOffset);
+      }
+    } catch (err) {
+      if (!silent) console.error('Error loading history:', err);
+    }
+  }, [apiBaseUrl, authToken, offset]);
+
+  // Polling (1 segundo)
   useEffect(() => {
-    if (messages.length > 0) {
-      try {
-        console.log('💾 Guardando mensajes en localStorage:', messages.length, 'mensajes');
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-        console.log('✅ Mensajes guardados exitosamente');
-      } catch (error) {
-        console.error('❌ Error saving messages to localStorage:', error);
-      }
+    if (authToken) {
+      loadHistory();
+      const interval = setInterval(() => {
+        // Solo hacer polling si no hay peticiones activas de envío para evitar conflictos de estado
+        if (activeRequests.current.size === 0) {
+           loadHistory(false, true);
+        }
+      }, 1500); // Un poco más relajado para evitar saturación
+      return () => clearInterval(interval);
     }
-  }, [messages, STORAGE_KEY]);
+  }, [authToken, loadHistory]);
 
-  // Función para enviar mensaje
-  const sendMessage = useCallback(async (content: string) => {
-    if (!content.trim() || isLoading) return false;
+  const sendMessage = useCallback(async (text: string) => {
+    if ((!text.trim() && pendingFiles.length === 0)) return false;
 
-    const userMessage: Message = {
-      id: `user-${Date.now()}`,
+    const token = authToken || sessionStorage.getItem('auth_token');
+    const tempId = `temp-${Date.now()}`;
+    activeRequests.current.add(tempId);
+    
+    let finalContent: any;
+    if (pendingFiles.length > 0) {
+      finalContent = [];
+      if (text.trim()) finalContent.push({ type: "text", text });
+      pendingFiles.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          finalContent.push({ type: "image_url", image_url: { url: file.url } });
+        } else {
+          finalContent.push({ type: "file", file: { url: file.url, name: file.name, type: file.type } });
+        }
+      });
+    } else {
+      finalContent = text;
+    }
+
+    const optimisticMsg: Message = {
+      id: tempId,
       type: 'user',
-      content: content.trim(),
-      timestamp: new Date()
+      content: finalContent,
+      timestamp: new Date(),
+      status: 'sending'
     };
 
-    // Agregar mensaje del usuario
-    setMessages(prev => [...prev, userMessage]);
-    setIsLoading(true);
-    setError(null);
+    setMessages(prev => [...prev, optimisticMsg]);
+    setPendingFiles([]); 
 
     try {
-      // Usar el token pasado como parámetro o como fallback el localStorage
-      const token = authToken || sessionStorage.getItem('auth_token');
-      
-      if (!token) {
-        throw new Error('No hay sesión activa. Por favor, inicia sesión.');
-      }
-
-      // Preparar historial para el contexto
-      const recentMessages = messages.slice(-10);
-      const history = recentMessages.map(msg => ({
-        [msg.type]: msg.content
-      }));
-
-      const response = await fetch(`${apiBaseUrl}/api/assistant/command`, {
+      const response = await fetch(`${apiBaseUrl}/api/agents/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({
-          prompt: content.trim(),
-          history: history
+        body: JSON.stringify({ 
+          message: finalContent,
+          session_id: 'default-persistent' 
         })
       });
 
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('Sesión expirada. Por favor, inicia sesión nuevamente.');
-        }
-        throw new Error(`Error del servidor: ${response.status}`);
-      }
-
+      if (!response.ok) throw new Error('Error');
       const data = await response.json();
       
-      if (data.success === false) {
-        throw new Error(data.error || 'Error desconocido del servidor');
-      }
-
-      const botMessage: Message = {
-        id: `bot-${Date.now()}`,
-        type: 'bot',
-        content: data.data || data.response || 'Lo siento, no pude procesar tu solicitud.',
-        timestamp: new Date()
-      };
-
-      // Agregar respuesta del bot
       setMessages(prev => {
-        const newMessages = [...prev, botMessage];
-        // Limitar número de mensajes
-        return newMessages.length > maxMessages 
-          ? newMessages.slice(-maxMessages) 
-          : newMessages;
+        const filtered = prev.filter(m => m.id !== tempId);
+        return [...filtered, {
+          id: `bot-${Date.now()}`,
+          type: 'bot',
+          content: data.response,
+          timestamp: new Date(),
+          status: 'sent'
+        }];
       });
 
       return true;
-
-    } catch (error) {
-      console.error('Error sending message:', error);
-      
-      const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
-      setError(errorMessage);
-
-      const botErrorMessage: Message = {
-        id: `error-${Date.now()}`,
-        type: 'bot',
-        content: `❌ ${errorMessage}`,
-        timestamp: new Date()
-      };
-
-      setMessages(prev => [...prev, botErrorMessage]);
+    } catch (err) {
+      console.error("Send failed:", err);
+      setMessages(prev => prev.map(m => m.id === tempId ? { ...m, status: 'error' } : m));
+      // Auto-limpiar el error después de 5 segundos si se desea, o dejarlo para que el usuario sepa
       return false;
-
     } finally {
-      setIsLoading(false);
+      activeRequests.current.delete(tempId);
+      loadHistory(false, true);
     }
-  }, [apiBaseUrl, isLoading, messages, maxMessages]);
+  }, [apiBaseUrl, authToken, pendingFiles, loadHistory]);
 
-  // Función para limpiar chat
-  const clearChat = useCallback(() => {
-    const welcomeMsg = {
-      id: 'welcome',
-      type: 'bot',
-      content: welcomeMessage,
-      timestamp: new Date()
-    };
-    setMessages([welcomeMsg]);
-    setError(null);
-    // Limpiar localStorage
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([welcomeMsg]));
-    } catch (error) {
-      console.error('Error clearing localStorage:', error);
-    }
-  }, [welcomeMessage, STORAGE_KEY]);
-
-  // Función para obtener estadísticas
-  const getStats = useCallback(() => {
-    const userMessages = messages.filter(msg => msg.type === 'user').length;
-    const botMessages = messages.filter(msg => msg.type === 'bot').length;
-    const totalMessages = messages.length;
-    
-    return {
-      userMessages,
-      botMessages,
-      totalMessages,
-      hasMessages: totalMessages > 1 // Excluyendo mensaje de bienvenida
-    };
-  }, [messages]);
-
-  return {
-    messages,
-    isLoading,
-    error,
-    sendMessage,
-    clearChat,
-    getStats
+  return { 
+    messages, 
+    isLoading: activeRequests.current.size > 0, 
+    sendMessage, 
+    loadMore: () => loadHistory(true), 
+    hasMore,
+    pendingFiles,
+    addPendingFile: (f: PendingFile) => setPendingFiles(p => [...p, f]),
+    removePendingFile: (idx: number) => setPendingFiles(p => p.filter((_, i) => i !== idx))
   };
 };

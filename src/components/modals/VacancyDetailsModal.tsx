@@ -358,15 +358,12 @@ export function VacancyDetailsModal({
             </CardContent>
           </Card>
 
-          {/* Tabs con información detallada */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="overflow-x-auto">
-              <TabsList className="grid w-full grid-cols-5 min-w-[600px]">
-                <TabsTrigger value="description" className="text-xs md:text-sm">Descripción</TabsTrigger>
-                <TabsTrigger value="requirements" className="text-xs md:text-sm">Requisitos</TabsTrigger>
-                <TabsTrigger value="applications" className="text-xs md:text-sm">Aplicaciones</TabsTrigger>
-                <TabsTrigger value="statistics" className="text-xs md:text-sm">Estadísticas</TabsTrigger>
-                <TabsTrigger value="actions" className="text-xs md:text-sm">Acciones</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="description" className="text-sm font-medium">Descripción</TabsTrigger>
+                <TabsTrigger value="applications" className="text-sm font-medium">Aplicaciones</TabsTrigger>
+                <TabsTrigger value="actions" className="text-sm font-medium">Acciones</TabsTrigger>
               </TabsList>
             </div>
             
@@ -392,20 +389,19 @@ export function VacancyDetailsModal({
                   </div>
                 </CardContent>
               </Card>
-            </TabsContent>
-            
-            <TabsContent value="requirements" className="space-y-4">
+
+              {/* Requisitos (Unificado) */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5" />
+                  <CardTitle className="text-lg flex items-center gap-2 text-zinc-300">
+                    <CheckCircle className="w-5 h-5 text-zinc-400" />
                     Requisitos
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="prose max-w-none">
                     {vacancy.requisitos ? (
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap text-zinc-400">
                         {vacancy.requisitos}
                       </p>
                     ) : (
@@ -416,6 +412,57 @@ export function VacancyDetailsModal({
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Estadísticas (Unificado) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card className="bg-zinc-900/50 border-zinc-800">
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2 text-zinc-300">
+                      <BarChart3 className="w-4 h-4 text-zinc-400" />
+                      Rendimiento de Aplicaciones
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-zinc-500">Total Aplicaciones:</span>
+                      <span className="text-sm font-bold text-zinc-300">{applications?.length || 0}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-zinc-500">Días Abierta:</span>
+                      <span className="text-sm font-bold text-zinc-300">
+                        {Math.round((new Date().getTime() - new Date(vacancy.fecha_apertura).getTime()) / (1000 * 60 * 60 * 24))} días
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-zinc-900/50 border-zinc-800">
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2 text-zinc-300">
+                      <TrendingUp className="w-4 h-4 text-zinc-400" />
+                      Actividad Reciente
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-zinc-500">Última Aplicación:</span>
+                      <span className="text-sm text-zinc-300">
+                        {applications && applications.length > 0 
+                          ? new Date(applications[applications.length - 1]?.fecha_aplicacion).toLocaleDateString()
+                          : 'Sin actividad'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-zinc-500">Promedio Diario:</span>
+                      <span className="text-sm text-zinc-300">
+                        {applications && applications.length > 0 
+                          ? (applications.length / Math.max(1, Math.round((new Date().getTime() - new Date(vacancy.fecha_apertura).getTime()) / (1000 * 60 * 60 * 24)))).toFixed(2)
+                          : '0'}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
             
             <TabsContent value="applications" className="space-y-4">
@@ -593,167 +640,6 @@ export function VacancyDetailsModal({
                   )}
                 </CardContent>
               </Card>
-            </TabsContent>
-            
-            <TabsContent value="statistics" className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Estadísticas de Aplicaciones */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5" />
-                      Estadísticas de Aplicaciones
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Total de Aplicaciones:</span>
-                        <Badge variant="outline" className="text-lg font-bold">
-                          {applications?.length || 0}
-                        </Badge>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Última Aplicación:</span>
-                        <span className="text-sm text-muted-foreground">
-                          {applications && applications.length > 0 
-                            ? new Date(applications[applications.length - 1]?.fecha_aplicacion).toLocaleDateString()
-                            : 'Sin aplicaciones'
-                          }
-                        </span>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Aplicaciones por Estado:</span>
-                        <div className="text-sm text-muted-foreground">
-                          {applications?.filter((app: any) => app.estado === 'Pendiente').length || 0} Pendientes
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Estadísticas de Contrataciones */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <UserCheck className="w-5 h-5" />
-                      Estadísticas de Contrataciones
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Candidatos Contratados:</span>
-                        <Badge variant="outline" className="text-lg font-bold">
-                          0
-                        </Badge>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Tasa de Conversión:</span>
-                        <Badge variant="outline" className="text-lg font-bold">
-                          {applications && applications.length > 0 
-                            ? `${((0 / applications.length) * 100).toFixed(1)}%`
-                            : '0%'
-                          }
-                        </Badge>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Promedio de Tiempo:</span>
-                        <span className="text-sm text-muted-foreground">
-                          {applications && applications.length > 0 
-                            ? `${Math.round((new Date().getTime() - new Date(vacancy.fecha_apertura).getTime()) / (1000 * 60 * 60 * 24))} días`
-                            : 'N/A'
-                          }
-                        </span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Información de la Vacante */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Clock className="w-5 h-5" />
-                      Información Temporal
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Días Abierta:</span>
-                        <Badge variant="outline">
-                          {Math.round((new Date().getTime() - new Date(vacancy.fecha_apertura).getTime()) / (1000 * 60 * 60 * 24))} días
-                        </Badge>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Fecha de Apertura:</span>
-                        <span className="text-sm text-muted-foreground">
-                          {new Date(vacancy.fecha_apertura).toLocaleDateString()}
-                        </span>
-                      </div>
-                      
-                      {vacancy.fecha_cierre && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium">Fecha de Cierre:</span>
-                          <span className="text-sm text-muted-foreground">
-                            {new Date(vacancy.fecha_cierre).toLocaleDateString()}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Rendimiento de la Vacante */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5" />
-                      Rendimiento
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Estado Actual:</span>
-                        <Badge className={cn(
-                          vacancy.estado === 'Abierta' && 'bg-green-100 text-green-800',
-                          vacancy.estado === 'Cerrada' && 'bg-red-100 text-red-800',
-                          vacancy.estado === 'Pausada' && 'bg-orange-100 text-orange-800'
-                        )}>
-                          {vacancy.estado}
-                        </Badge>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Aplicaciones por Día:</span>
-                        <span className="text-sm text-muted-foreground">
-                          {applications && applications.length > 0 
-                            ? (applications.length / Math.max(1, Math.round((new Date().getTime() - new Date(vacancy.fecha_apertura).getTime()) / (1000 * 60 * 60 * 24)))).toFixed(2)
-                            : '0'
-                          }
-                        </span>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium">Última Actividad:</span>
-                        <span className="text-sm text-muted-foreground">
-                          {applications && applications.length > 0 
-                            ? new Date(applications[applications.length - 1]?.fecha_aplicacion).toLocaleDateString()
-                            : 'Sin actividad'
-                          }
-                        </span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
             </TabsContent>
             
             <TabsContent value="actions" className="space-y-4">

@@ -81,89 +81,38 @@ export function CandidateMassSelection({
 
   return (
     <>
-      <Card className={cn("p-4 space-y-4", className)}>
-        {/* Header con selección masiva */}
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSelectAll}
-              className="gap-2"
-            >
-              {allSelected ? (
-                <CheckSquare className="h-4 w-4" />
-              ) : someSelected ? (
-                <Square className="h-4 w-4 fill-primary" />
-              ) : (
-                <Square className="h-4 w-4" />
-              )}
-              {allSelected ? 'Deseleccionar Todos' : 'Seleccionar Todos'}
-            </Button>
+      {selectedIds.length > 0 && (
+        <Card className={cn("p-4 mb-4 bg-zinc-900 border-zinc-800 shadow-xl", className)}>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="flex items-center gap-3">
+              <Badge variant="secondary" className="text-sm px-3 py-1 bg-zinc-800 text-zinc-300 border-zinc-700">
+                <Users className="h-3 w-3 mr-1" />
+                {selectedIds.length} seleccionado{selectedIds.length !== 1 ? 's' : ''}
+              </Badge>
+              
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleAssignClick}
+                className="gap-2"
+              >
+                <Users className="h-4 w-4" />
+                Asignar Masivamente
+              </Button>
+            </div>
 
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => setShowFilters(!showFilters)}
-              className="gap-2"
+              onClick={handleClearSelection}
+              className="hover:bg-zinc-800 text-zinc-400"
             >
-              <Filter className="h-4 w-4" />
-              Filtros Avanzados
-              {showFilters ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
-              )}
+              <X className="h-4 w-4 mr-2" />
+              Cancelar selección
             </Button>
           </div>
-
-          <div className="flex items-center gap-2">
-            {selectedIds.length > 0 && (
-              <>
-                <Badge variant="secondary" className="text-sm px-3 py-1">
-                  <Users className="h-3 w-3 mr-1" />
-                  {selectedIds.length} seleccionado{selectedIds.length !== 1 ? 's' : ''}
-                </Badge>
-                
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handleAssignClick}
-                  className="gap-2"
-                >
-                  <Users className="h-4 w-4" />
-                  Asignar Masivamente
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleClearSelection}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Panel de filtros avanzados */}
-        {showFilters && (
-          <AdvancedFilterPanel
-            candidates={candidates}
-            onFilteredSelection={handleFilteredSelection}
-            appliedFilters={appliedFilters}
-            onFiltersChange={setAppliedFilters}
-          />
-        )}
-
-        {/* Información de selección */}
-        {selectedIds.length > 0 && (
-          <div className="text-sm text-muted-foreground">
-            Has seleccionado {selectedIds.length} de {candidates.length} candidatos disponibles
-          </div>
-        )}
-      </Card>
+        </Card>
+      )}
 
       {/* Modal de asignación masiva */}
       <MassAssignmentModal

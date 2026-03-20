@@ -64,6 +64,8 @@ import {
   MessageCircle,
   Upload,
   ChevronDown,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 import { useCandidates } from "@/hooks/useApiQueries";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -292,11 +294,6 @@ export default function CandidatesResponsive() {
     // Acciones que requieren permisos específicos
     ...(canTab('candidates', 'create') ? [
       {
-        icon: <Plus className="w-4 h-4" />,
-        label: "Agregar Candidato",
-        onClick: () => console.log("Agregar candidato"),
-      },
-      {
         icon: <Users className="w-4 h-4" />,
         label: "Importar Candidatos",
         onClick: () => console.log("Importar candidatos"),
@@ -357,13 +354,23 @@ export default function CandidatesResponsive() {
                 Subir Candidatos
               </Button>
               
-              {/* Botón de Nuevo Candidato - Requiere permisos por pestaña */}
-              {canTab('candidates','create') && (
-                <Button>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Nuevo Candidato
-                </Button>
-              )}
+              <Button
+                onClick={() => {
+                  if (candidates.length > 0 && selectedCandidateIds.length === candidates.length) {
+                    setSelectedCandidateIds([]);
+                  } else {
+                    const allIds = candidates.map((c: any) => c.id_afiliado || c.id).filter((id: any) => id);
+                    setSelectedCandidateIds(allIds);
+                  }
+                }}
+              >
+                {candidates.length > 0 && selectedCandidateIds.length === candidates.length ? (
+                  <CheckSquare className="w-4 h-4 mr-2" />
+                ) : (
+                  <Square className="w-4 h-4 mr-2" />
+                )}
+                {candidates.length > 0 && selectedCandidateIds.length === candidates.length ? 'Deseleccionar Todos' : 'Seleccionar Todos'}
+              </Button>
             </div>
           )}
         </div>
@@ -433,13 +440,6 @@ export default function CandidatesResponsive() {
           }}
         />
 
-        {/* Horizontal Filter Panel */}
-        <HorizontalFilterPanel
-          filters={filterGroups}
-          activeFilters={activeFilters}
-          onFilterChange={handleFilterChange}
-          onClearAll={handleClearAllFilters}
-        />
 
         {/* Results Info */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -492,16 +492,6 @@ export default function CandidatesResponsive() {
                 </SelectContent>
               </Select>
             </div>
-            
-            {Object.values(activeFilters).flat().length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleClearAllFilters}
-              >
-                Limpiar filtros
-              </Button>
-            )}
           </div>
         </div>
 
@@ -635,43 +625,44 @@ export default function CandidatesResponsive() {
                     variant="secondary"
                     className={cn(
                       "text-xs",
-                      candidate.status === "active" && "bg-green-100 text-green-800",
-                      candidate.status === "pending" && "bg-yellow-100 text-yellow-800"
+                      candidate.status === "active" && "bg-zinc-800 text-zinc-300 border border-zinc-700",
+                      candidate.status === "pending" && "bg-neutral-800 text-neutral-400 border border-neutral-700",
+                      candidate.status === "inactive" && "bg-stone-900 text-stone-500 border border-stone-800"
                     )}
                   >
                     {getStatusLabel(candidate.status)}
                   </Badge>
                   {candidate.totalAplicaciones > 0 && (
-                    <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
+                    <Badge variant="outline" className="text-xs bg-zinc-900 text-zinc-400 border-zinc-800">
                       {candidate.totalAplicaciones} aplicaciones
                     </Badge>
                   )}
                 </div>
-                <div className="flex items-center gap-1 text-sm font-medium">
-                  <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                <div className="flex items-center gap-1 text-sm font-medium text-zinc-400">
+                  <Star className="w-4 h-4 text-zinc-500" />
                   {candidate.score}
                 </div>
               </div>
 
               {/* Experience - Mostrar prominente */}
-              <div className="mb-3 p-2 bg-blue-50 rounded-lg">
+              <div className="mb-3 p-2 bg-zinc-900/50 border border-zinc-800/50 rounded-lg">
                 <div className="flex items-center gap-2 mb-1">
-                  <Briefcase className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium text-blue-800">Experiencia</span>
+                  <Briefcase className="w-4 h-4 text-zinc-400" />
+                  <span className="text-sm font-medium text-zinc-300">Experiencia</span>
                 </div>
-                <p className="text-xs text-blue-700 truncate">{candidate.experience}</p>
+                <p className="text-xs text-zinc-400 truncate">{candidate.experience}</p>
               </div>
 
               {/* Location */}
-              <div className="flex items-center gap-2 mb-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 mb-2 text-xs text-zinc-500">
                 <MapPin className="w-3 h-3" />
                 <span className="truncate">{candidate.location}</span>
               </div>
 
               {/* Companies Applied - Mostrar si tiene aplicaciones */}
               {candidate.empresasAplicadas && (
-                <div className="flex items-center gap-2 mb-2 text-xs text-green-600">
-                  <Users className="w-3 h-3" />
+               <div className="flex items-center gap-2 mb-2 text-xs text-zinc-500">
+                  <Users className="w-3 h-3 text-zinc-400" />
                   <span className="truncate">Aplicó a: {candidate.empresasAplicadas}</span>
                 </div>
               )}

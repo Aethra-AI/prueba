@@ -402,24 +402,15 @@ export function CandidateProfileModal({ isOpen, onClose, candidate }: CandidateP
               {/* Content */}
               <div className={`flex-1 ${isMobile ? 'p-4' : 'p-6'} overflow-y-auto max-h-[calc(95vh-200px)]`}>
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className={`w-full ${isMobile ? 'grid-cols-4 h-auto' : 'grid-cols-6'} ${isTablet ? 'grid-cols-5' : ''}`}>
+                  <TabsList className={`w-full grid-cols-3 ${isMobile ? 'h-auto' : ''}`}>
                     <TabsTrigger value="overview" className={isMobile ? 'text-xs px-2 py-2' : ''}>
                       {isMobile ? 'Resumen' : 'Resumen'}
-                    </TabsTrigger>
-                    <TabsTrigger value="experience" className={isMobile ? 'text-xs px-2 py-2' : ''}>
-                      {isMobile ? 'Exp.' : 'Experiencia'}
                     </TabsTrigger>
                     <TabsTrigger value="applications" className={isMobile ? 'text-xs px-2 py-2' : ''}>
                       {isMobile ? 'Apps' : 'Aplicaciones'}
                     </TabsTrigger>
-                    <TabsTrigger value="conversations" className={isMobile ? 'text-xs px-2 py-2' : ''}>
-                      {isMobile ? 'Chat' : 'Conversaciones'}
-                    </TabsTrigger>
                     <TabsTrigger value="edit" className={isMobile ? 'text-xs px-2 py-2' : ''}>
                       {isMobile ? 'Edit' : 'Editar'}
-                    </TabsTrigger>
-                    <TabsTrigger value="timeline" className={isMobile ? 'text-xs px-2 py-2' : ''}>
-                      {isMobile ? 'Time' : 'Timeline'}
                     </TabsTrigger>
                   </TabsList>
 
@@ -496,9 +487,7 @@ export function CandidateProfileModal({ isOpen, onClose, candidate }: CandidateP
                           </div>
                         </CardContent>
                       </Card>
-                    </TabsContent>
 
-                    <TabsContent value="experience">
                       <Card>
                         <CardHeader>
                           <CardTitle className="text-lg">Experiencia Profesional</CardTitle>
@@ -507,7 +496,7 @@ export function CandidateProfileModal({ isOpen, onClose, candidate }: CandidateP
                           <div className="space-y-4">
                             <div>
                               <p className="text-sm font-medium mb-2">Experiencia:</p>
-                          <p className="text-muted-foreground">{candidate.experience}</p>
+                              <p className="text-muted-foreground">{candidate.experience}</p>
                             </div>
                             {candidateProfile?.grado_academico && (
                               <div>
@@ -618,16 +607,7 @@ export function CandidateProfileModal({ isOpen, onClose, candidate }: CandidateP
                       </div>
                     </TabsContent>
 
-                    <TabsContent value="conversations">
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="text-lg">Historial de Conversaciones</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-muted-foreground">No hay conversaciones registradas aún.</p>
-                        </CardContent>
-                      </Card>
-                    </TabsContent>
+
 
                     <TabsContent value="edit">
                       <div className="space-y-6">
@@ -849,16 +829,7 @@ export function CandidateProfileModal({ isOpen, onClose, candidate }: CandidateP
                       </div>
                     </TabsContent>
 
-                    <TabsContent value="timeline">
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="text-lg">Timeline del Proceso</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-muted-foreground">Timeline del proceso de selección.</p>
-                        </CardContent>
-                      </Card>
-                    </TabsContent>
+
                   </motion.div>
                 </Tabs>
               </div>

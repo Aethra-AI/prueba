@@ -24,16 +24,11 @@ export function DynamicAvatar({ name, email, src, className = "", size = 'md' }:
   const getBackgroundColor = (name: string, email?: string) => {
     const seed = email || name;
     const colors = [
-      'bg-red-500',
-      'bg-blue-500', 
-      'bg-green-500',
-      'bg-yellow-500',
-      'bg-purple-500',
-      'bg-pink-500',
-      'bg-indigo-500',
-      'bg-teal-500',
-      'bg-orange-500',
-      'bg-cyan-500'
+      'bg-zinc-800 text-zinc-300',
+      'bg-neutral-800 text-neutral-300', 
+      'bg-gray-800 text-gray-300',
+      'bg-slate-800 text-slate-300',
+      'bg-stone-800 text-stone-300'
     ];
     
     let hash = 0;

@@ -26,6 +26,8 @@ import { useLayoutState } from "@/hooks/useLayoutState";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useAuth, UserRole } from "@/contexts/AuthContext"; // 🔐 MÓDULO F4
 
+import crmLogo from "@/assets/Logo.jpeg";
+
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard, tab: 'dashboard' },
   { name: "Candidatos", href: "/candidates", icon: Users, tab: 'candidates' },
@@ -91,8 +93,8 @@ export function Sidebar() {
           animate={layoutState.sidebarCollapsed ? "collapsed" : "expanded"}
           className="flex items-center gap-2"
         >
-          <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
-            <Bot className="w-5 h-5 text-primary-foreground" />
+          <div className="w-8 h-8 flex items-center justify-center overflow-hidden rounded-md bg-black">
+            <img src={crmLogo} alt="Zenno CRM Logo" className="w-full h-full object-cover" />
           </div>
           {!layoutState.sidebarCollapsed && (
             <div>
